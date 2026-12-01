@@ -273,18 +273,20 @@ rules:
     risk_level: medium
     approval: approve
 
-  # Sensitive PHI fields (SSN, DOB): high risk
-  - name: access_phi_high
-    match: { type: "access_phi" }
-    risk_level: high
-    approval: approve
-
   # After-hours PHI: escalate to critical
+  # (listed before access_phi_high: first match wins, so the
+  # conditional rule has to come before the unconditional one)
   - name: after_hours_phi
     match: { type: "access_phi" }
     conditions:
       time_after: "22:00"
     risk_level: critical
+    approval: approve
+
+  # Sensitive PHI fields (SSN, DOB): high risk
+  - name: access_phi_high
+    match: { type: "access_phi" }
+    risk_level: high
     approval: approve
 
   # Append-only clinical notes

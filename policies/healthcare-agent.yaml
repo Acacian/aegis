@@ -31,6 +31,17 @@ rules:
     risk_level: medium
     approval: approve
 
+  # After-hours PHI access is critical.
+  # Must stay above access_phi_high: rules are first-match-wins, so a
+  # conditional rule placed after an unconditional rule for the same
+  # action type is never reached.
+  - name: after_hours_phi
+    match: { type: "access_phi" }
+    conditions:
+      time_after: "22:00"
+    risk_level: critical
+    approval: approve
+
   # Accessing specific PHI fields (SSN, DOB, etc.)
   - name: access_phi_high
     match: { type: "access_phi" }
@@ -72,11 +83,3 @@ rules:
     match: { type: "delete" }
     risk_level: critical
     approval: block
-
-  # After-hours PHI access is critical
-  - name: after_hours_phi
-    match: { type: "access_phi" }
-    conditions:
-      time_after: "22:00"
-    risk_level: critical
-    approval: approve
