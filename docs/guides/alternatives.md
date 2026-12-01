@@ -60,7 +60,7 @@ elif action == "write" and not is_business_hours():
 #     approval: block
 #   - name: approve_writes_off_hours
 #     match: { type: write }
-#     conditions: [{ field: "time_before", value: "09:00" }]
+#     conditions: { time_before: "09:00" }
 #     approval: approve
 ```
 

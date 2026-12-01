@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `timezone` condition: read `time_after`, `time_before` and `weekdays` in an
+  IANA timezone (default stays UTC). Unknown names fail when the policy loads.
 - **`policies/education-agent.yaml`**: policy template for EdTech / LMS
   agents (FERPA). Course material reads and catalog / library / OER search
   are auto-approved (exact action names);
@@ -22,12 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Time windows that cross midnight never matched.** `time_after: "18:00"`
+  with `time_before: "08:00"` was evaluated as "both at once", so such a rule
+  never fired, including `block` rules. The window now spans midnight. Rules of
+  this shape start taking effect on upgrade, so review any that use
+  `approval: auto`.
 - **`healthcare-agent.yaml`: the after-hours PHI escalation never fired.**
   `after_hours_phi` was listed after the unconditional `access_phi_high`
   rule for the same action type, so `access_phi` at 23:30 UTC was rated HIGH
   instead of CRITICAL. The conditional rule now comes first, in the
   template and in the HIPAA example in the policy patterns guide. If you load
-  the bundled template, `access_phi` between 22:00 and midnight UTC is now
+  the bundled template, `access_phi` between 22:00 and 06:00 UTC is now
   CRITICAL; the approval requirement is unchanged.
 
 ## [1.1.0] — 2026-11-14

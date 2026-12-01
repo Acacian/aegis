@@ -142,7 +142,7 @@ conditions:
   weekdays: [1, 2, 3, 4, 5]   # 1=Monday ... 7=Sunday
 ```
 
-Combine with `time_after` / `time_before` for precise windows. All conditions are AND-combined -- every condition must pass.
+Combine with `time_after` / `time_before` for precise windows. All conditions are AND-combined -- every condition must pass. The two time keys describe one window: if `time_after` is later than `time_before`, it crosses midnight. Add `timezone` (IANA name) to read times and weekdays in local time instead of UTC.
 
 ---
 
@@ -280,6 +280,7 @@ rules:
     match: { type: "access_phi" }
     conditions:
       time_after: "22:00"
+      time_before: "06:00"
     risk_level: critical
     approval: approve
 

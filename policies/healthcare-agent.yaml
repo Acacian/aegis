@@ -31,8 +31,8 @@ rules:
     risk_level: medium
     approval: approve
 
-  # After-hours PHI access is critical. time_after is evaluated in UTC and
-  # this window ends at midnight; adjust it to your own hours.
+  # After-hours PHI access (22:00 to 06:00) is critical. Hours are read in
+  # UTC: add `timezone: "Asia/Seoul"` (any IANA name) to use local time.
   # Must stay above access_phi_high: rules are first-match-wins, so a
   # conditional rule placed after an unconditional rule for the same
   # action type is never reached.
@@ -40,6 +40,7 @@ rules:
     match: { type: "access_phi" }
     conditions:
       time_after: "22:00"
+      time_before: "06:00"
     risk_level: critical
     approval: approve
 

@@ -109,6 +109,10 @@ def test_healthcare_after_hours_phi_escalates_to_critical(monkeypatch: pytest.Mo
     assert decision.matched_rule == "after_hours_phi"
     assert decision.risk_level == RiskLevel.CRITICAL
 
+    _freeze_clock(monkeypatch, 2, 0)
+    decision = policy.evaluate(Action(type="access_phi", target="ehr"))
+    assert decision.matched_rule == "after_hours_phi"
+
     _freeze_clock(monkeypatch, 14, 0)
     decision = policy.evaluate(Action(type="access_phi", target="ehr"))
     assert decision.matched_rule == "access_phi_high"

@@ -106,6 +106,19 @@ rules:
     approval: approve
 ```
 
+`time_after` and `time_before` describe one window. When `time_after` is later
+than `time_before`, the window crosses midnight:
+
+```yaml
+conditions:
+  time_after: "18:00"
+  time_before: "08:00"      # 18:00 to 08:00
+  timezone: "Asia/Seoul"    # optional, defaults to UTC
+```
+
+`weekdays` is checked against the current day, so a Friday-night window that
+runs past midnight is Saturday after 00:00.
+
 ### Weekday conditions
 
 ```yaml
@@ -144,6 +157,7 @@ rules:
 | `time_after` | Current time >= HH:MM | `time_after: "18:00"` |
 | `time_before` | Current time < HH:MM | `time_before: "08:00"` |
 | `weekdays` | Current day in list | `weekdays: [1, 2, 3, 4, 5]` |
+| `timezone` | Zone for time and weekday checks (default UTC) | `timezone: "Asia/Seoul"` |
 | `param_eq` | Param equals value | `param_eq: { status: "active" }` |
 | `param_gt` | Param > value | `param_gt: { count: 100 }` |
 | `param_lt` | Param < value | `param_lt: { count: 10 }` |

@@ -49,7 +49,7 @@ merged = base.merge(overrides)
 Yes. YAML anchors are resolved before Aegis sees the data, so conditions work fine with them.
 
 ### What timezone do time conditions use?
-UTC. All time conditions (`time_after`, `time_before`) evaluate against UTC time. Convert your local time to UTC in the policy.
+UTC by default. Set `timezone` to an IANA name (for example `timezone: "Asia/Seoul"`) in a rule's conditions to evaluate `time_after`, `time_before` and `weekdays` in local time. A window such as `time_after: "18:00"` with `time_before: "08:00"` crosses midnight.
 
 ## Runtime
 
