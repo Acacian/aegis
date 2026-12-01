@@ -1,0 +1,97 @@
+# Education / EdTech Agent Governance Policy
+# Use case: AI agents in schools and EdTech platforms (LMS assistants, tutoring
+# bots, grading helpers, admin automation) that touch student data.
+#
+# pip install agent-aegis
+# policy = Policy.from_yaml("policies/education-agent.yaml")
+#
+# FERPA / student privacy: education records are only read with educator
+# approval, grade changes always get a human reviewer, and bulk exports,
+# outside disclosure and deletion of student records are blocked outright.
+# Every action is logged, so the audit trail covers record access.
+#
+# Rules are first-match-wins. Keep any rule that has `conditions` above the
+# unconditional rule for the same action type.
+
+version: "1"
+defaults:
+  risk_level: medium
+  approval: approve
+
+rules:
+  # --- Auto-approve: public course content, no student data -------------
+
+  # Reading syllabi, lessons, assignments and other course materials
+  - name: view_course_material_auto
+    match: { type: "view_course*" }
+    risk_level: low
+    approval: auto
+
+  # Searching the catalog, library or open educational resources
+  - name: search_resources_auto
+    match: { type: "search*" }
+    risk_level: low
+    approval: auto
+
+  # --- Require review: student data and anything students will see -------
+
+  # Large rosters (more than 30 students in one call) look like bulk
+  # harvesting, so escalate to high. Must come before view_student_record.
+  - name: view_student_record_bulk
+    match: { type: "view_student_record" }
+    conditions:
+      param_gt: { count: 30 }
+    risk_level: high
+    approval: approve
+
+  # Education records (enrollment, attendance, IEPs, contact details) are
+  # protected under FERPA: an educator approves each access
+  - name: view_student_record_approve
+    match: { type: "view_student_record" }
+    risk_level: medium
+    approval: approve
+
+  # Changing a grade affects a student's transcript: always reviewed
+  - name: modify_grade_approve
+    match: { type: "modify_grade" }
+    risk_level: high
+    approval: approve
+
+  # AI-generated quizzes, feedback or lesson content shown to students
+  # should be checked by an educator for accuracy and age-appropriateness
+  - name: generate_content_approve
+    match: { type: "generate_content" }
+    risk_level: medium
+    approval: approve
+
+  # Messages to students or guardians go out under the school's name
+  - name: send_message_approve
+    match: { type: "send_message" }
+    risk_level: medium
+    approval: approve
+
+  # --- Block: irreversible or disclosure actions ------------------------
+
+  # Bulk export of student data (gradebooks, rosters, full records)
+  - name: export_student_data_block
+    match: { type: "export*" }
+    risk_level: critical
+    approval: block
+
+  # Any other bulk operation (bulk_update, bulk_message, ...)
+  - name: bulk_operation_block
+    match: { type: "bulk_*" }
+    risk_level: critical
+    approval: block
+
+  # Disclosing records to third parties needs consent and a person, not an agent
+  - name: share_external_block
+    match: { type: "share_external" }
+    risk_level: critical
+    approval: block
+
+  # Deleting student records or grades destroys the record of truth
+  - name: delete_block
+    match: { type: "delete*" }
+    risk_level: critical
+    approval: block

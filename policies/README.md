@@ -11,6 +11,7 @@ Ready-to-use governance policies for common AI agent use cases. Copy one and cus
 | [data-pipeline.yaml](data-pipeline.yaml) | ETL, database operations | SELECT=auto, INSERT=approve, DROP=block |
 | [devops-agent.yaml](devops-agent.yaml) | CI/CD, infrastructure, deployments | Monitor=auto, Deploy=approve, Destroy=block |
 | [healthcare-agent.yaml](healthcare-agent.yaml) | Healthcare, EHR, patient data (HIPAA) | Search=auto, PHI=approve, Delete=block |
+| [education-agent.yaml](education-agent.yaml) | EdTech, LMS, tutoring, student records (FERPA) | Course reads=auto, Student records/grades=approve, Export/Delete=block |
 | [ecommerce-agent.yaml](ecommerce-agent.yaml) | Online stores, orders, inventory | View=auto, Refund=approve, Delete=block |
 | [support-agent.yaml](support-agent.yaml) | Customer support, tickets, escalation | Read=auto, Respond=approve, Delete=block |
 | [research-agent.yaml](research-agent.yaml) | Web research, document analysis | Search=auto, Publish=approve, Delete=block |
@@ -32,5 +33,6 @@ Each template is a starting point. Common customizations:
 - Add `conditions` for time-based or parameter-based rules
 - Adjust `param_gt`/`param_lte` thresholds for your use case
 - Add `match: { target: "specific_system" }` to scope rules to particular targets
+- Rules are **first-match-wins**: put a rule with `conditions` *above* any unconditional rule for the same action type, or it will never be reached (`tests/test_policy_templates.py` checks the bundled templates for this)
 
 See the [Policy Writing Guide](https://acacian.github.io/aegis/guides/policies/) for full syntax.
