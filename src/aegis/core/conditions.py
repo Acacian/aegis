@@ -4,6 +4,11 @@ Extends glob-based matching with conditional logic:
 - Time-based conditions (time windows, weekdays)
 - Param-based conditions (comparisons on action params)
 
+``time_after`` and ``time_before`` form one window. When ``time_after`` is
+later than ``time_before`` the window crosses midnight (``18:00`` to ``08:00``).
+Times and weekdays are read in UTC unless the rule sets ``timezone`` to an
+IANA name such as ``Asia/Seoul``.
+
 Example YAML::
 
     rules:
@@ -37,6 +42,7 @@ import re
 from collections.abc import Callable
 from datetime import UTC, datetime, time
 from typing import Any
+from zoneinfo import ZoneInfo
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +51,7 @@ _KNOWN_KEYS = frozenset(
         "time_after",
         "time_before",
         "weekdays",
+        "timezone",
         "param_eq",
         "param_gt",
         "param_lt",
@@ -71,7 +78,35 @@ def evaluate_conditions(
         return True
 
     now = now or datetime.now(UTC)
-    return all(_evaluate_one(key, value, params, now) for key, value in conditions.items())
+    if "timezone" in conditions:
+        now = now.astimezone(parse_timezone(conditions["timezone"]))
+    remaining = {key: value for key, value in conditions.items() if key != "timezone"}
+
+    after = remaining.get("time_after")
+    before = remaining.get("time_before")
+    if after is not None and before is not None and _parse_time(after) > _parse_time(before):
+        # The window crosses midnight, so either side of it counts.
+        if not (_check_time_after(after, now) or _check_time_before(before, now)):
+            return False
+        del remaining["time_after"], remaining["time_before"]
+
+    return all(_evaluate_one(key, value, params, now) for key, value in remaining.items())
+
+
+def parse_timezone(name: Any) -> ZoneInfo:
+    """Resolve an IANA timezone name.
+
+    Raises:
+        ValueError: If the name is unknown. On systems without a timezone
+            database (such as Windows) install the ``tzdata`` package.
+    """
+    try:
+        return ZoneInfo(name)
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        raise ValueError(
+            f"Unknown timezone {name!r}. Use an IANA name such as 'Asia/Seoul' "
+            "(install 'tzdata' if this system has no timezone database)."
+        ) from exc
 
 
 def _evaluate_one(key: str, value: Any, params: dict[str, Any], now: datetime) -> bool:

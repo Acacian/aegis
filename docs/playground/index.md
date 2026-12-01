@@ -226,10 +226,17 @@ function pgCond(cond, params) {
   }
   if (cond.param_contains) { for (const [k, v] of Object.entries(cond.param_contains)) { if (typeof params[k] !== "string" || !params[k].includes(v)) return false; } }
   if (cond.param_matches) { for (const [k, v] of Object.entries(cond.param_matches)) { if (typeof params[k] !== "string" || !new RegExp(v).test(params[k])) return false; } }
-  if (cond.weekdays) { const d = ["mon","tue","wed","thu","fri","sat","sun"]; const t = d[new Date().getDay() === 0 ? 6 : new Date().getDay()-1]; if (!cond.weekdays.includes(t)) return false; }
-  if (cond.time_after) { if (new Date().toTimeString().slice(0,5) < cond.time_after) return false; }
-  if (cond.time_before) { if (new Date().toTimeString().slice(0,5) >= cond.time_before) return false; }
-  return true;
+  const now = pgNow(cond.timezone || "UTC");
+  if (cond.weekdays && !cond.weekdays.includes(now.day)) return false;
+  const after = cond.time_after, before = cond.time_before;
+  const isAfter = !after || now.time >= after, isBefore = !before || now.time < before;
+  return after && before && after > before ? isAfter || isBefore : isAfter && isBefore;
+}
+
+function pgNow(timeZone) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+  const get = (type) => parts.find((p) => p.type === type).value;
+  return { day: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].indexOf(get("weekday")) + 1, time: get("hour") + ":" + get("minute") };
 }
 
 function pgEvalPolicy(yaml, type, target, params) {

@@ -111,21 +111,26 @@ rules:
     approval: block
 
   - name: approve_prod_writes
-    match: { type: "{update,create}", target: "prod_*" }
+    match: { type: "update", target: "prod_*" }
     approval: approve
-    risk: high
+    risk_level: high
+
+  - name: approve_prod_creates
+    match: { type: "create", target: "prod_*" }
+    approval: approve
+    risk_level: high
 
   - name: block_after_hours_transfers
     match: { type: transfer }
     conditions:
-      - { field: time_after, value: "17:00" }
-      - { field: time_before, value: "09:00" }
+      time_after: "17:00"
+      time_before: "09:00"
     approval: block
 
   - name: allow_reads
-    match: { type: "{get,list,read}" }
+    match: { type: "read" }
     approval: auto
-    risk: low
+    risk_level: low
 ```
 
 ## Side-by-Side Comparison

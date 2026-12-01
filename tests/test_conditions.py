@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+import pytest
+
 from aegis.core.action import Action
 from aegis.core.conditions import evaluate_conditions
 from aegis.core.policy import Approval, Policy, PolicyRule
@@ -176,3 +178,52 @@ def test_policy_from_dict_with_conditions():
     d2 = policy.evaluate(Action("update", "db", params={"count": 10}))
     assert d2.approval == Approval.AUTO
     assert d2.matched_rule == "update_ok"
+
+
+@pytest.mark.parametrize(
+    ("hour", "minute", "expected"),
+    [
+        (17, 59, False),
+        (18, 0, True),
+        (23, 59, True),
+        (0, 0, True),
+        (7, 59, True),
+        (8, 0, False),
+        (12, 0, False),
+    ],
+)
+def test_time_window_crossing_midnight(hour, minute, expected):
+    now = datetime(2026, 3, 21, hour, minute, tzinfo=UTC)
+    conditions = {"time_after": "18:00", "time_before": "08:00"}
+    assert evaluate_conditions(conditions, {}, now=now) is expected
+
+
+def test_overnight_window_still_requires_other_conditions():
+    now = datetime(2026, 3, 21, 23, 0, tzinfo=UTC)
+    conditions = {"time_after": "18:00", "time_before": "08:00", "param_gt": {"count": 10}}
+    assert evaluate_conditions(conditions, {"count": 11}, now=now) is True
+    assert evaluate_conditions(conditions, {"count": 1}, now=now) is False
+
+
+@pytest.mark.parametrize(
+    ("utc_hour", "expected"), [(12, False), (13, True), (20, True), (21, False)]
+)
+def test_timezone_shifts_the_window(utc_hour, expected):
+    # 22:00-06:00 in Seoul (UTC+9) is 13:00-21:00 UTC
+    now = datetime(2026, 3, 21, utc_hour, 0, tzinfo=UTC)
+    conditions = {"time_after": "22:00", "time_before": "06:00", "timezone": "Asia/Seoul"}
+    assert evaluate_conditions(conditions, {}, now=now) is expected
+
+
+def test_timezone_shifts_the_weekday():
+    # Friday 20:00 UTC is Saturday 05:00 in Seoul
+    now = datetime(2026, 3, 20, 20, 0, tzinfo=UTC)
+    assert evaluate_conditions({"weekdays": [5]}, {}, now=now) is True
+    assert evaluate_conditions({"weekdays": [6], "timezone": "Asia/Seoul"}, {}, now=now) is True
+
+
+@pytest.mark.parametrize("name", ["Asia/Seoull", "", "../etc/passwd", 9])
+def test_unknown_timezone_fails_at_policy_load(name):
+    data = {"rules": [{"name": "r", "conditions": {"timezone": name}}]}
+    with pytest.raises(ValueError, match="Unknown timezone"):
+        Policy.from_dict(data)

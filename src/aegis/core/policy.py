@@ -17,7 +17,7 @@ from typing import Any
 import yaml
 
 from aegis.core.action import Action
-from aegis.core.conditions import evaluate_conditions
+from aegis.core.conditions import evaluate_conditions, parse_timezone
 from aegis.core.risk import RiskLevel
 from aegis.core.semantic import SemanticEvaluator, evaluate_semantic_condition
 
@@ -69,7 +69,14 @@ class PolicyRule:
     match_agent: str = "*"
 
     def __post_init__(self) -> None:
-        """Pre-compile glob patterns to regex for fast matching."""
+        """Pre-compile glob patterns to regex for fast matching.
+
+        Raises:
+            ValueError: If the rule names an unknown ``timezone``. Failing at
+                load time keeps a typo from silently disabling the rule.
+        """
+        if self.conditions and "timezone" in self.conditions:
+            parse_timezone(self.conditions["timezone"])
         self._re_type: _re.Pattern[str] = _re.compile(fnmatch.translate(self.match_type))
         self._re_target: _re.Pattern[str] = _re.compile(fnmatch.translate(self.match_target))
         self._re_agent: _re.Pattern[str] | None = (

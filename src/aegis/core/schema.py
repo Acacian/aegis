@@ -95,7 +95,7 @@ POLICY_SCHEMA: dict[str, object] = {
                         "type": "object",
                         "description": (
                             "Optional conditions for time-based or param-based matching. "
-                            "Keys: time_after, time_before, weekdays, "
+                            "Keys: time_after, time_before, weekdays, timezone, "
                             "param_eq, param_gt, param_lt, param_gte, param_lte, "
                             "param_contains, param_matches."
                         ),
