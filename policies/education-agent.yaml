@@ -12,6 +12,10 @@
 #
 # Rules are first-match-wins. Keep any rule that has `conditions` above the
 # unconditional rule for the same action type.
+#
+# Auto-approve rules use exact action names on purpose: a glob such as
+# `search*` would also cover `search_student_records`. Add your own public
+# actions one by one; anything unlisted falls back to `defaults` (approve).
 
 version: "1"
 defaults:
@@ -23,13 +27,25 @@ rules:
 
   # Reading syllabi, lessons, assignments and other course materials
   - name: view_course_material_auto
-    match: { type: "view_course*" }
+    match: { type: "view_course_material" }
     risk_level: low
     approval: auto
 
-  # Searching the catalog, library or open educational resources
-  - name: search_resources_auto
-    match: { type: "search*" }
+  # Searching the course catalog
+  - name: search_catalog_auto
+    match: { type: "search_catalog" }
+    risk_level: low
+    approval: auto
+
+  # Searching the library
+  - name: search_library_auto
+    match: { type: "search_library" }
+    risk_level: low
+    approval: auto
+
+  # Searching open educational resources
+  - name: search_oer_auto
+    match: { type: "search_oer" }
     risk_level: low
     approval: auto
 

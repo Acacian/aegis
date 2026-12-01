@@ -122,7 +122,9 @@ def test_healthcare_after_hours_phi_escalates_to_critical(monkeypatch: pytest.Mo
     ("action_type", "params", "expected_rule", "expected_approval"),
     [
         ("view_course_material", {}, "view_course_material_auto", Approval.AUTO),
-        ("search_library", {}, "search_resources_auto", Approval.AUTO),
+        ("search_catalog", {}, "search_catalog_auto", Approval.AUTO),
+        ("search_library", {}, "search_library_auto", Approval.AUTO),
+        ("search_oer", {}, "search_oer_auto", Approval.AUTO),
         ("view_student_record", {"count": 1}, "view_student_record_approve", Approval.APPROVE),
         ("view_student_record", {"count": 200}, "view_student_record_bulk", Approval.APPROVE),
         ("modify_grade", {}, "modify_grade_approve", Approval.APPROVE),
@@ -139,6 +141,22 @@ def test_education_template_decisions(action_type, params, expected_rule, expect
     decision = policy.evaluate(Action(type=action_type, target="lms", params=params))
     assert decision.matched_rule == expected_rule
     assert decision.approval == expected_approval
+
+
+@pytest.mark.parametrize(
+    "action_type",
+    [
+        "search",
+        "search_student_records",
+        "search_library_borrowers",
+        "view_course_roster",
+        "view_course_gradebook",
+    ],
+)
+def test_education_template_does_not_auto_approve_other_reads(action_type):
+    policy = Policy.from_yaml(POLICIES_DIR / "education-agent.yaml")
+    decision = policy.evaluate(Action(type=action_type, target="lms"))
+    assert decision.approval == Approval.APPROVE
 
 
 def test_education_bulk_roster_read_is_high_risk():

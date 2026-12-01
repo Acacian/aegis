@@ -31,7 +31,8 @@ rules:
     risk_level: medium
     approval: approve
 
-  # After-hours PHI access is critical.
+  # After-hours PHI access is critical. time_after is evaluated in UTC and
+  # this window ends at midnight; adjust it to your own hours.
   # Must stay above access_phi_high: rules are first-match-wins, so a
   # conditional rule placed after an unconditional rule for the same
   # action type is never reached.

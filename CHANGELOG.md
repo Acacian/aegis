@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`policies/education-agent.yaml`**: policy template for EdTech / LMS
-  agents (FERPA). Course reads and resource search are auto-approved;
+  agents (FERPA). Course material reads and catalog / library / OER search
+  are auto-approved (exact action names);
   student records, grade changes, generated content and messages need
   approval; bulk reads of more than 30 records are escalated to high risk;
   exports, bulk operations, external sharing and deletes are blocked.
@@ -23,9 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`healthcare-agent.yaml`: the after-hours PHI escalation never fired.**
   `after_hours_phi` was listed after the unconditional `access_phi_high`
-  rule for the same action type, so `access_phi` at 23:30 was rated HIGH
+  rule for the same action type, so `access_phi` at 23:30 UTC was rated HIGH
   instead of CRITICAL. The conditional rule now comes first, in the
-  template and in the HIPAA example in the policy patterns guide.
+  template and in the HIPAA example in the policy patterns guide. If you load
+  the bundled template, `access_phi` between 22:00 and midnight UTC is now
+  CRITICAL; the approval requirement is unchanged.
 
 ## [1.1.0] — 2026-11-14
 
