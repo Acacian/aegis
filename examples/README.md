@@ -29,6 +29,7 @@ These examples run with just `pip install agent-aegis`:
 | [`slack_approval_demo.py`](slack_approval_demo.py) | Slack approval handler pattern | Human-in-the-loop via Slack |
 | [`enterprise_sso_demo.py`](enterprise_sso_demo.py) | Enterprise RBAC governance | Admin/developer/viewer roles |
 | [`observability_demo.py`](observability_demo.py) | DataDog, OTel, Prometheus integration | Monitoring platform bridges |
+| [`hooks_demo.py`](hooks_demo.py) | RuntimeHooks lifecycle callbacks | on_decision, on_approval, on_execute |
 
 ## Framework Integrations
 
